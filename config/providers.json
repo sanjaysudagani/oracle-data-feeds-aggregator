@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "name": "coinbase-exchange",
+      "type": "coinbase-exchange",
+      "base_url": "https://api.exchange.coinbase.com",
+      "enabled": true,
+      "request_timeout_seconds": 10,
+      "notes": "Public ticker endpoint with bid, ask, trade price, and volume."
+    },
+    {
+      "name": "coinbase-spot",
+      "type": "coinbase-spot",
+      "base_url": "https://api.coinbase.com",
+      "enabled": true,
+      "request_timeout_seconds": 10,
+      "notes": "Public spot price endpoint from Coinbase Data API."
+    },
+    {
+      "name": "static-demo",
+      "type": "static",
+      "base_url": "",
+      "enabled": false,
+      "request_timeout_seconds": 1,
+      "notes": "Enable this provider for offline demos and unit-style local testing."
+    }
+  ]
+}

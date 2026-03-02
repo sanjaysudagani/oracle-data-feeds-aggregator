@@ -1,0 +1,120 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oracle-data-feeds-providers
+data:
+  providers.json: |
+    {
+      "providers": [
+        {
+          "name": "coinbase-exchange",
+          "type": "coinbase-exchange",
+          "base_url": "https://api.exchange.coinbase.com",
+          "enabled": true,
+          "request_timeout_seconds": 10
+        },
+        {
+          "name": "coinbase-spot",
+          "type": "coinbase-spot",
+          "base_url": "https://api.coinbase.com",
+          "enabled": true,
+          "request_timeout_seconds": 10
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oracle-data-feeds-symbols
+data:
+  symbols.json: |
+    {
+      "symbols": [
+        {
+          "symbol": "BTC-USD",
+          "providers": {
+            "coinbase-exchange": {
+              "product_id": "BTC-USD"
+            },
+            "coinbase-spot": {
+              "currency_pair": "BTC-USD"
+            }
+          }
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oracle-data-feeds-aggregator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oracle-data-feeds-aggregator
+  template:
+    metadata:
+      labels:
+        app: oracle-data-feeds-aggregator
+    spec:
+      containers:
+        - name: oracle-data-feeds-aggregator
+          image: sanjaysudagani/oracle-data-feeds-aggregator:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVICE_NAME
+              value: oracle-data-feeds-aggregator
+            - name: APP_HOST
+              value: 0.0.0.0
+            - name: APP_PORT
+              value: "8000"
+            - name: CACHE_TTL_SECONDS
+              value: "15"
+            - name: FEED_PROVIDERS_PATH
+              value: /app/runtime-config/providers.json
+            - name: FEED_SYMBOLS_PATH
+              value: /app/runtime-config/symbols.json
+          volumeMounts:
+            - name: aggregator-config
+              mountPath: /app/runtime-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      volumes:
+        - name: aggregator-config
+          projected:
+            sources:
+              - configMap:
+                  name: oracle-data-feeds-providers
+                  items:
+                    - key: providers.json
+                      path: providers.json
+              - configMap:
+                  name: oracle-data-feeds-symbols
+                  items:
+                    - key: symbols.json
+                      path: symbols.json
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-data-feeds-aggregator
+spec:
+  selector:
+    app: oracle-data-feeds-aggregator
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000

@@ -1,0 +1,33 @@
+services:
+  aggregator:
+    build: .
+    container_name: oracle-data-feeds-aggregator
+    env_file:
+      - .env
+    ports:
+      - "${HOST_PORT:-18023}:8000"
+    volumes:
+      - ./config:/app/config:ro
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: oracle-data-feeds-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "${PROMETHEUS_PORT:-19093}:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - aggregator
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    container_name: oracle-data-feeds-grafana
+    ports:
+      - "${GRAFANA_PORT:-13003}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus

@@ -1,0 +1,58 @@
+{
+  "symbols": [
+    {
+      "symbol": "BTC-USD",
+      "providers": {
+        "coinbase-exchange": {
+          "product_id": "BTC-USD"
+        },
+        "coinbase-spot": {
+          "currency_pair": "BTC-USD"
+        },
+        "static-demo": {
+          "price": 95000,
+          "bid": 94990,
+          "ask": 95010,
+          "volume": 1400
+        }
+      },
+      "notes": "Bitcoin price in USD."
+    },
+    {
+      "symbol": "ETH-USD",
+      "providers": {
+        "coinbase-exchange": {
+          "product_id": "ETH-USD"
+        },
+        "coinbase-spot": {
+          "currency_pair": "ETH-USD"
+        },
+        "static-demo": {
+          "price": 3100,
+          "bid": 3099,
+          "ask": 3101,
+          "volume": 7800
+        }
+      },
+      "notes": "Ethereum price in USD."
+    },
+    {
+      "symbol": "SOL-USD",
+      "providers": {
+        "coinbase-exchange": {
+          "product_id": "SOL-USD"
+        },
+        "coinbase-spot": {
+          "currency_pair": "SOL-USD"
+        },
+        "static-demo": {
+          "price": 180,
+          "bid": 179.9,
+          "ask": 180.1,
+          "volume": 22000
+        }
+      },
+      "notes": "Solana price in USD."
+    }
+  ]
+}
